@@ -73,7 +73,7 @@ service cloud.firestore {
         && request.resource.data.role == staff().role
         && request.resource.data.at == request.time
         && request.resource.data.action in ['created', 'draft', 'published', 'updated', 'unpublished', 'deleted',
-                                            'imported', 'staff_added', 'staff_role', 'staff_removed']
+                                            'imported', 'staff_added', 'staff_role', 'staff_removed', 'access_rejected']
         && request.resource.data.changes is list
         && request.resource.data.changes.size() <= 40;
       allow update, delete: if false;
@@ -113,6 +113,27 @@ service cloud.firestore {
     match /settings/{id} {
       allow read: if isStaff();
       allow write: if isAdmin();
+    }
+
+    // Access requests: someone who signs in (e.g. with Google) but isn't staff asks for access,
+    // in their own name only. Admins see the requests and approve (add them to `staff`, then
+    // delete the request) or reject (status "rejected"; they can't ask again until it's deleted).
+    match /accessRequests/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth != null && request.auth.uid == uid && !isStaff()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'photo', 'status', 'requestedAt'])
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && (!('photo' in request.resource.data)
+          || (request.resource.data.photo is string && request.resource.data.photo.size() < 2000))
+        && request.resource.data.requestedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'rejectedAt'])
+        && request.resource.data.status == 'rejected';
+      allow delete: if isAdmin();
     }
 
     match /staff/{uid} {

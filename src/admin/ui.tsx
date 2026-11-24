@@ -55,7 +55,7 @@ export function StatusBadge({ published }: { published: boolean }) {
 /** A person's profile photo, or the first letter of their name on gold. */
 export function Avatar({ name, photo, className = "h-9 w-9 text-base" }: { name: string; photo?: string; className?: string }) {
   return photo ? (
-    <img src={photo} alt="" className={`shrink-0 rounded-full object-cover ${className}`} />
+    <img src={photo} alt="" referrerPolicy="no-referrer" className={`shrink-0 rounded-full object-cover ${className}`} />
   ) : (
     <span className={`flex shrink-0 items-center justify-center rounded-full bg-gold-500 font-bold text-maroon-900 ${className}`} aria-hidden>
       {name.charAt(0).toUpperCase()}

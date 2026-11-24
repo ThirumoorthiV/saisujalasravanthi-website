@@ -15,7 +15,11 @@ const CRUMB = { name: "Contact Us", path: "/contact-us/" };
 // instead lands on the wrong road, so the map and directions use these exact points.
 const OFFICE = { lat: 17.4101092, lng: 78.3846958 };
 const MAP_QUERY = `${OFFICE.lat},${OFFICE.lng}`;
-const MAP_EMBED = `https://www.google.com/maps?q=${MAP_QUERY}&z=17&output=embed`;
+// The map searches for the Trust's Google listing by name: it puts the pin on the same spot
+// and shows the listing's card (name, address, "Open in Maps"). Embedding the bare coordinates
+// made Google show "Place info couldn't load" instead.
+const PLACE = encodeURIComponent("Sri Sathya Sai Sujala Sravanthi Trust, Banjara Hills, Hyderabad");
+const MAP_EMBED = `https://www.google.com/maps?q=${PLACE}&z=17&output=embed`;
 
 export default function Contact() {
   return (
@@ -42,7 +46,7 @@ export default function Contact() {
                   <span>
                     {SITE.address}
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${MAP_QUERY}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${PLACE}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-1 block text-sm font-semibold text-maroon-700 hover:underline"

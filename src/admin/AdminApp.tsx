@@ -24,10 +24,10 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { HashRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
+import { HashRouter, Navigate, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { SITE } from "@/data/site";
 import { saveCmsSession } from "@/lib/cmsSession";
-import { getStaff, setActor, type StaffMember } from "./api";
+import { getStaff, listAccessRequests, setActor, type StaffMember } from "./api";
 import { ActivityPage } from "./Activity";
 import { ConfirmProvider } from "./confirm";
 import { ContentEditor, ContentList } from "./Content";
@@ -46,6 +46,10 @@ export const useStaff = () => useContext(StaffContext)!;
 const UpdateStaffContext = createContext<(s: StaffMember) => void>(() => {});
 /** Updates the signed-in person's details on screen (e.g. after changing their name). */
 export const useUpdateStaff = () => useContext(UpdateStaffContext);
+
+/** Admins: how many people are waiting for CMS access, and a way to re-check after approving. */
+const AccessRequestsContext = createContext<{ count: number; refresh: () => void }>({ count: 0, refresh: () => {} });
+export const useAccessRequests = () => useContext(AccessRequestsContext);
 
 export function AdminApp() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -125,6 +129,13 @@ function CmsLogo({ className }: { className: string }) {
 function Shell({ children }: { children: React.ReactNode }) {
   const staff = useStaff();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  // Admins: check for new access requests whenever they move to another page.
+  const [requests, setRequests] = useState(0);
+  const refreshRequests = () => {
+    if (staff.role === "admin") listAccessRequests().then((list) => setRequests(list.length)).catch(() => {});
+  };
+  useEffect(refreshRequests, [pathname, staff.role]);
   // Don't let the page scroll behind the open phone menu.
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -175,13 +186,14 @@ function Shell({ children }: { children: React.ReactNode }) {
         <CmsLogo className="h-9" />
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-maroon-600"
+          className="relative flex h-10 w-10 items-center justify-center rounded-lg text-white hover:bg-maroon-600"
           aria-expanded={open}
           aria-controls="cms-nav"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen(!open)}
         >
           {open ? <X aria-hidden /> : <Menu aria-hidden />}
+          {!open && requests > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-gold-500 ring-2 ring-maroon-700" aria-hidden />}
         </button>
       </header>
       <nav
@@ -215,6 +227,14 @@ function Shell({ children }: { children: React.ReactNode }) {
                       }
                     >
                       <Icon size={18} aria-hidden className="shrink-0" /> {label}
+                      {to === "/staff" && requests > 0 && (
+                        <span
+                          className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-error px-1.5 text-[11px] font-bold text-white"
+                          aria-label={`${requests} access request${requests === 1 ? "" : "s"} waiting`}
+                        >
+                          {requests}
+                        </span>
+                      )}
                     </NavLink>
                   </li>
                 ))}
@@ -258,7 +278,9 @@ function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </nav>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-8">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-6 md:px-10 md:py-8">
+        <AccessRequestsContext.Provider value={{ count: requests, refresh: refreshRequests }}>{children}</AccessRequestsContext.Provider>
+      </main>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Award, FileCheck2, Globe2, Landmark, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
-import { DONATION, TAX_EXEMPTION } from "@/data/site";
+import { DONATION, TAX_EXEMPTION, TRUST_REGISTRATION } from "@/data/site";
 import { REPORTS } from "@/data/organisation";
 import { POLICIES } from "@/data/policies";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -51,29 +51,50 @@ export function TransparencyOverview() {
         <SectionHeading eyebrow="Registration & governance" title="Who we are, on record" />
         <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
           {[
-            { icon: Landmark, title: "Registration details", rows: ["Sri Sathya Sai Sujala Sravanthi Trust", "Established: 2012, Hyderabad"] },
+            {
+              icon: Landmark,
+              title: "Registration details",
+              rows: [
+                ["Trust name", "Sri Sathya Sai Sujala Sravanthi Trust"],
+                ["Established", "2012, Hyderabad"],
+                ...(TRUST_REGISTRATION.registrationNo ? [["Reg. No.", TRUST_REGISTRATION.registrationNo]] : []),
+                ["PAN", TRUST_REGISTRATION.pan],
+              ],
+            },
             {
               icon: Award,
               title: "Tax exemption details",
               rows: [
-                `Sec 12A URN: ${TAX_EXEMPTION.sec12A}`,
-                `Sec 80G URN: ${TAX_EXEMPTION.sec80G}`,
-                `FCRA Reg. No.: ${DONATION.fcra.registrationNo}`,
-                `CSR Reg. No.: ${TAX_EXEMPTION.csr}`,
+                ["Sec 12A URN", TAX_EXEMPTION.sec12A],
+                ["Sec 80G URN", TAX_EXEMPTION.sec80G],
+                ["FCRA Reg. No.", DONATION.fcra.registrationNo],
+                ["CSR Reg. No.", TAX_EXEMPTION.csr],
               ],
             },
-            { icon: Scale, title: "Governance", rows: ["Board of Trustees", "Annual statutory audit", `FCRA Reg. No. ${DONATION.fcra.registrationNo}`] },
+            {
+              icon: Scale,
+              title: "Governance",
+              rows: [
+                ["Managed by", "Board of Trustees"],
+                ["Accounts", "Annual statutory audit"],
+                ["FCRA Reg. No.", DONATION.fcra.registrationNo],
+              ],
+            },
           ].map(({ icon: I, title, rows }) => (
             <div key={title} className="flex h-full flex-col rounded-xl bg-white p-6 shadow-sm ring-1 ring-ink-200/70 md:p-5 lg:p-6">
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-maroon-100 text-maroon-700">
                 <I aria-hidden />
               </span>
               <h2 className="mt-4 font-heading text-xl font-semibold text-maroon-700 md:text-lg lg:text-xl">{title}</h2>
-              <ul className="mt-3 space-y-1 break-words text-ink-900 md:text-[15px] lg:text-base">
-                {rows.map((r) => (
-                  <li key={r}>{r}</li>
+              {/* Label (small, grey) above its value (darker, bold), so the two are easy to tell apart. */}
+              <dl className="mt-4 space-y-3">
+                {rows.map(([label, value]) => (
+                  <div key={label}>
+                    <dt className="text-[12px] font-semibold uppercase tracking-[0.08em] text-ink-600">{label}</dt>
+                    <dd className="mt-0.5 break-words font-semibold text-ink-900 md:text-[15px] lg:text-base">{value}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
             </div>
           ))}
         </div>

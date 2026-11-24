@@ -20,6 +20,13 @@ export const SITE = {
 };
 
 /** Tax exemption and registration numbers (Unique Registration Numbers from the Income Tax Department). */
+export const TRUST_REGISTRATION = {
+  /** Trust deed registration number. Leave empty until confirmed; the row is hidden while empty. */
+  registrationNo: "168/IV/2012",
+  /** The Trust's PAN (also the first 10 characters of its 12A/80G registration numbers). */
+  pan: "AALTS5059G",
+};
+
 export const TAX_EXEMPTION = {
   sec12A: "AALTS5059GE20212",
   sec80G: "AALTS5059GF20210",

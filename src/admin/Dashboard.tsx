@@ -14,7 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useStaff } from "./AdminApp";
+import { useAccessRequests, useStaff } from "./AdminApp";
 import { ActivityPanel } from "./Activity";
 import { getSiteMeta, importBuiltInContent, isImported, listItems, type SiteMeta } from "./api";
 import { COLLECTION_LIST, type CollectionDef, type CollectionName } from "./collections";
@@ -42,6 +42,7 @@ const GROUPS: { key: CollectionDef["group"]; title: string; text: string }[] = [
 
 export function Dashboard() {
   const staff = useStaff();
+  const accessRequests = useAccessRequests();
   // Sections this person can edit (Social media is admin-only).
   const sections = COLLECTION_LIST.filter((d) => !d.adminOnly || staff.role === "admin");
   const [meta, setMeta] = useState<SiteMeta | null>();
@@ -92,6 +93,21 @@ export function Dashboard() {
       <PageTitle>Welcome, {staff.name.split(" ")[0]}</PageTitle>
       {error && <Notice tone="error">{error}</Notice>}
       {notice && <Notice tone="success">{notice}</Notice>}
+      {staff.role === "admin" && accessRequests.count > 0 && (
+        <Notice>
+          <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <span>
+              <strong>
+                {accessRequests.count} {accessRequests.count === 1 ? "person is" : "people are"} waiting for CMS access.
+              </strong>{" "}
+              Approve or reject on Staff access.
+            </span>
+            <Link to="/staff" className="font-semibold text-maroon-700 underline">
+              Review requests
+            </Link>
+          </span>
+        </Notice>
+      )}
 
       {notImported.length > 0 &&
         (staff.role === "admin" ? (

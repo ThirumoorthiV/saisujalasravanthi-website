@@ -1,10 +1,20 @@
 // Admin-only: who can use the CMS.
 import { useEffect, useState, type FormEvent } from "react";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { useStaff } from "./AdminApp";
+import { useAccessRequests, useStaff } from "./AdminApp";
 import { useConfirm } from "./confirm";
-import { createStaffAccount, listStaff, removeStaff, saveStaff, type StaffMember } from "./api";
-import { Avatar, Button, Card, errorMessage, inputClass, Notice, PageTitle, Spinner } from "./ui";
+import {
+  approveAccess,
+  createStaffAccount,
+  listAccessRequests,
+  listStaff,
+  rejectAccess,
+  removeStaff,
+  saveStaff,
+  type AccessRequest,
+  type StaffMember,
+} from "./api";
+import { Avatar, Button, Card, errorMessage, inputClass, Notice, PageTitle, Spinner, timeAgo } from "./ui";
 
 const ROLE_OPTIONS = [
   { value: "editor", label: "Editor" },
@@ -93,6 +103,7 @@ export function StaffPage() {
     <>
       <PageTitle>Staff access</PageTitle>
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
+      <AccessRequests onChange={load} onMessage={setMessage} />
       {!staff ? (
         <Spinner />
       ) : (
@@ -187,5 +198,113 @@ export function StaffPage() {
         </details>
       </Card>
     </>
+  );
+}
+
+/**
+ * People who signed in (e.g. with Google) but aren't staff yet: the admin picks a role and
+ * approves, or rejects. Shown only while there are requests waiting.
+ */
+function AccessRequests({
+  onChange,
+  onMessage,
+}: {
+  onChange: () => void;
+  onMessage: (m: { tone: "error" | "success"; text: string }) => void;
+}) {
+  const confirm = useConfirm();
+  const { refresh } = useAccessRequests();
+  const [requests, setRequests] = useState<AccessRequest[]>([]);
+  const [roles, setRoles] = useState<Record<string, StaffMember["role"]>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+
+  const load = () =>
+    listAccessRequests()
+      .then(setRequests)
+      .catch((err) => onMessage({ tone: "error", text: errorMessage(err) }));
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const decide = async (request: AccessRequest, approve: boolean) => {
+    const role = roles[request.uid] ?? "editor";
+    if (
+      !approve &&
+      !(await confirm({
+        title: "Reject this request?",
+        message: (
+          <>
+            <strong className="mb-1 block text-ink-900">
+              {request.name} ({request.email})
+            </strong>
+            They won't get access to the CMS. If you change your mind later, add them under “Already has a login?” below.
+          </>
+        ),
+        confirmLabel: "Yes, reject",
+      }))
+    )
+      return;
+    setBusy(request.uid);
+    try {
+      if (approve) {
+        await approveAccess(request, role);
+        onMessage({ tone: "success", text: `${request.name} can now use the CMS as ${role === "admin" ? "an Admin" : "an Editor"}. They just need to refresh the page or sign in again.` });
+      } else {
+        await rejectAccess(request);
+        onMessage({ tone: "success", text: `Request from ${request.name} rejected.` });
+      }
+      await load();
+      refresh();
+      onChange();
+    } catch (err) {
+      onMessage({ tone: "error", text: errorMessage(err) });
+    }
+    setBusy(null);
+  };
+
+  if (requests.length === 0) return null;
+
+  return (
+    <section aria-labelledby="requests-title" className="mb-8 overflow-hidden rounded-lg border-2 border-gold-500 bg-white">
+      <div className="border-b border-gold-500/40 bg-gold-100 px-4 py-3">
+        <h2 id="requests-title" className="flex items-center gap-2 font-heading text-lg font-bold text-maroon-900">
+          Access requests
+          <span className="rounded-full bg-error px-2 py-0.5 font-body text-xs font-bold text-white">{requests.length}</span>
+        </h2>
+        <p className="text-sm text-ink-600">These people signed in and are asking to use the CMS. Choose a role and approve, or reject.</p>
+      </div>
+      <ul className="divide-y divide-ink-200">
+        {requests.map((r) => (
+          <li key={r.uid} className="flex flex-col gap-3 px-4 py-3 lg:flex-row lg:items-center lg:gap-4">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Avatar name={r.name} photo={r.photo} className="h-10 w-10 text-sm" />
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-ink-900">{r.name}</p>
+                <p className="truncate text-sm text-ink-600" title={r.email}>
+                  {r.email}
+                </p>
+                {r.requestedAt && <p className="text-[13px] text-ink-600">Requested {timeAgo(r.requestedAt.toDate())}</p>}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+              <Dropdown
+                ariaLabel={`Role for ${r.name}`}
+                value={roles[r.uid] ?? "editor"}
+                onChange={(v) => setRoles({ ...roles, [r.uid]: v as StaffMember["role"] })}
+                options={ROLE_OPTIONS}
+                className="col-span-2 sm:w-36"
+              />
+              <Button onClick={() => decide(r, true)} disabled={busy !== null}>
+                {busy === r.uid ? "Saving…" : "Approve"}
+              </Button>
+              <Button variant="danger" onClick={() => decide(r, false)} disabled={busy !== null}>
+                Reject
+              </Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

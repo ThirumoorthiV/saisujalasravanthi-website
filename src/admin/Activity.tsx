@@ -15,6 +15,7 @@ import {
   UserCog,
   UserMinus,
   UserPlus,
+  UserX,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const ACTIONS: Record<ActivityAction, { label: string; badge: string }> = {
   staff_added: { label: "Added staff", badge: "bg-maroon-50 text-maroon-700" },
   staff_role: { label: "Changed role", badge: "bg-maroon-50 text-maroon-700" },
   staff_removed: { label: "Removed access", badge: "bg-red-100 text-error" },
+  access_rejected: { label: "Rejected request", badge: "bg-red-100 text-error" },
 };
 
 const sectionLabel = (s: ActivityEntry["section"]) => (s === "staff" ? "Staff access" : (COLLECTIONS[s as CollectionName]?.label ?? s));
@@ -280,6 +282,7 @@ export function ActivityPage() {
             { value: "staff_added", label: "Added staff" },
             { value: "staff_role", label: "Changed role" },
             { value: "staff_removed", label: "Removed access" },
+            { value: "access_rejected", label: "Rejected request" },
           ]}
           className="col-span-2 min-w-0 sm:col-span-1 lg:w-48"
         />
@@ -442,6 +445,7 @@ const PANEL_ACTIONS: Record<ActivityAction, { verb: string; icon: LucideIcon; to
   staff_added: { verb: "gave CMS access to", icon: UserPlus, tone: "bg-maroon-50 text-maroon-700" },
   staff_role: { verb: "changed the role of", icon: UserCog, tone: "bg-maroon-50 text-maroon-700" },
   staff_removed: { verb: "removed access for", icon: UserMinus, tone: "bg-red-100 text-error" },
+  access_rejected: { verb: "rejected the access request from", icon: UserX, tone: "bg-red-100 text-error" },
 };
 
 interface PanelGroup {

@@ -1,11 +1,12 @@
 // CMS sign-in screens, branded like the website. Staff are invited by an admin
 // (Staff access page), so there is deliberately no "create account" option.
 import { getAuth, GoogleAuthProvider, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, type User } from "firebase/auth";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { Clock, Eye, EyeOff, LockKeyhole, Mail, RefreshCw, ShieldX } from "lucide-react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { SITE } from "@/data/site";
 import { app } from "@/lib/firebase";
-import { Button, buttonClass, errorMessage, inputClass, Notice } from "./ui";
+import { getMyAccessRequest, requestAccess, type AccessRequest } from "./api";
+import { Button, buttonClass, errorMessage, inputClass, Notice, timeAgo } from "./ui";
 
 export const auth = getAuth(app);
 
@@ -194,29 +195,96 @@ export function Login() {
         </button>
 
         <p className="mt-6 text-center text-[13px] text-ink-600">
-          Need access? Ask a CMS admin of the Trust to invite you.
+          New here? Sign in with Google to request access; a Trust admin will approve it.
         </p>
       </div>
     </AuthLayout>
   );
 }
 
+/**
+ * Signed in, but not on the staff list: sends a request for access automatically. Admins
+ * approve or reject it in the CMS (Staff access); this page shows where the request stands.
+ */
 export function NotAuthorised({ user, error }: { user: User; error: string }) {
+  const [request, setRequest] = useState<AccessRequest | null>();
+  const [failed, setFailed] = useState("");
+
+  useEffect(() => {
+    if (error) return; // couldn't even check the staff list (e.g. offline)
+    getMyAccessRequest(user.uid)
+      .then((existing) => existing ?? requestAccess(user))
+      .then(setRequest)
+      .catch((err) => setFailed(errorMessage(err)));
+  }, [user, error]);
+
+  const rejected = request?.status === "rejected";
+  const pending = request?.status === "pending";
+
   return (
     <AuthLayout>
       <div className={card}>
-        <h1 className="text-center font-heading text-2xl font-bold text-maroon-700">You don't have access yet</h1>
-        <div className="mt-4">{error && <Notice tone="error">{error}</Notice>}</div>
-        <p className="text-[15px]">
-          You're signed in as <strong className="break-all">{user.email}</strong>, but this account hasn't been given CMS access. Ask a CMS
-          admin to add you on the <em>Staff access</em> page using this User ID:
-        </p>
-        <p className="my-3 select-all break-all rounded bg-maroon-50 px-3 py-2 font-mono text-sm">{user.uid}</p>
-        <div className="grid gap-2 sm:flex sm:flex-wrap">
-          <Button variant="secondary" onClick={() => navigator.clipboard?.writeText(user.uid)}>
-            Copy User ID
-          </Button>
-          <Button variant="ghost" onClick={() => signOut(auth)}>
+        <span
+          className={`mx-auto flex h-14 w-14 items-center justify-center rounded-full ${rejected ? "bg-red-100 text-error" : "bg-gold-100 text-maroon-700"}`}
+          aria-hidden
+        >
+          {rejected ? <ShieldX size={26} /> : <Clock size={26} />}
+        </span>
+        <h1 className="mt-4 text-center font-heading text-2xl font-bold text-maroon-700">
+          {rejected ? "Request not approved" : pending ? "Request sent" : "You don't have access yet"}
+        </h1>
+        <div className="mt-4">
+          {(error || failed) && <Notice tone="error">{error || failed}</Notice>}
+        </div>
+
+        {request === undefined && !error && !failed ? (
+          <p className="text-center text-[15px] text-ink-600">Sending your request…</p>
+        ) : rejected ? (
+          <p className="text-center text-[15px]">
+            A Trust admin didn't approve CMS access for <strong className="break-all">{user.email}</strong>. If you think this is a mistake,
+            please contact the Trust.
+          </p>
+        ) : pending ? (
+          <>
+            <p className="text-center text-[15px]">
+              Your request to use the CMS has been sent to the Trust's admins. You'll be able to sign in once an admin approves it.
+            </p>
+            <dl className="mt-4 space-y-1 rounded-lg bg-cream px-4 py-3 text-sm">
+              <div className="flex flex-wrap gap-x-2">
+                <dt className="font-semibold text-ink-600">Signed in as</dt>
+                <dd className="break-all text-ink-900">{user.email}</dd>
+              </div>
+              {request?.requestedAt && (
+                <div className="flex flex-wrap gap-x-2">
+                  <dt className="font-semibold text-ink-600">Requested</dt>
+                  <dd className="text-ink-900">{timeAgo(request.requestedAt.toDate())}</dd>
+                </div>
+              )}
+            </dl>
+          </>
+        ) : (
+          // The request couldn't be sent: fall back to sharing the User ID with an admin.
+          <>
+            <p className="text-[15px]">
+              You're signed in as <strong className="break-all">{user.email}</strong>. Ask a CMS admin to add you on the <em>Staff access</em>{" "}
+              page using this User ID:
+            </p>
+            <p className="my-3 select-all break-all rounded bg-maroon-50 px-3 py-2 font-mono text-sm">{user.uid}</p>
+          </>
+        )}
+
+        <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap sm:justify-center">
+          {pending && (
+            <Button onClick={() => window.location.reload()}>
+              <RefreshCw size={16} aria-hidden /> Check again
+            </Button>
+          )}
+          {!request && !pending && (failed || error) && (
+            <Button variant="secondary" onClick={() => navigator.clipboard?.writeText(user.uid)}>
+              Copy User ID
+            </Button>
+          )}
+          <Button variant={pending ? "secondary" : "ghost"} onClick={() => signOut(auth)}>
             Sign out
           </Button>
           <a href="/" className={buttonClass("ghost")}>

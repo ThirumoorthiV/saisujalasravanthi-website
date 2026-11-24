@@ -1,6 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ENQUIRY_INBOXES, SITE } from "@/data/site";
+import { SITE } from "@/data/site";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { Logo } from "./Header";
 
@@ -78,9 +78,13 @@ export function Footer() {
               </li>
               <li className="flex gap-3">
                 <Mail size={16} className="mt-0.5 shrink-0 text-gold-500" aria-hidden />
-                <a href={`mailto:${ENQUIRY_INBOXES["General Enquiries"]}`} className="break-all hover:text-white">
-                  {ENQUIRY_INBOXES["General Enquiries"]}
-                </a>
+                <span className="flex min-w-0 flex-col gap-1">
+                  {SITE.emails.map((e) => (
+                    <a key={e} href={`mailto:${e}`} className="break-all hover:text-white">
+                      {e}
+                    </a>
+                  ))}
+                </span>
               </li>
             </ul>
           </div>

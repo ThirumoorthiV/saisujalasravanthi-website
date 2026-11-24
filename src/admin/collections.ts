@@ -137,7 +137,7 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
     seed: () => SEED_STORIES.map((s) => [s.slug, { ...s }]),
     fields: [
       { key: "title", label: "Title", type: "text", required: true },
-      { key: "slug", label: "Web address", type: "text", required: true, help: "Part of the page URL: /stories/<this>/. Can't be changed later." },
+      { key: "slug", label: "Web address", type: "text", required: true, help: "Filled in from the title: lowercase words joined by hyphens, e.g. free-eye-camp-march-2026 → the page /stories/free-eye-camp-march-2026/. Can't be changed after saving." },
       { key: "publishDate", label: "Publish date", type: "date", required: true },
       {
         key: "category",
@@ -195,7 +195,7 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
     seed: () => SEED_EVENTS.map((e) => [e.slug, { ...e }]),
     fields: [
       { key: "title", label: "Title", type: "text", required: true },
-      { key: "slug", label: "Web address", type: "text", required: true, help: "Part of the page URL: /events/<this>/. Can't be changed later." },
+      { key: "slug", label: "Web address", type: "text", required: true, help: "Filled in from the title: lowercase words joined by hyphens, e.g. dental-camp-timmayapalli-2026 → the page /events/dental-camp-timmayapalli-2026/. Can't be changed after saving." },
       { key: "status", label: "Status", type: "select", options: ["Upcoming", "Completed"], required: true },
       { key: "startDate", label: "Start date", type: "date", required: true },
       { key: "endDate", label: "End date", type: "date", help: "Only for events longer than one day." },
@@ -260,7 +260,7 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
     fields: [
       { key: "name", label: "Programme name", type: "text", required: true },
       { key: "shortName", label: "Short name for the menu", type: "text", help: "Optional, e.g. “Sai Swasthya”. Defaults to the programme name." },
-      { key: "slug", label: "Web address", type: "text", required: true, help: "Part of the page URL: /programmes/<category>/<this>/. Can't be changed later." },
+      { key: "slug", label: "Web address", type: "text", required: true, help: "Filled in from the title: lowercase words joined by hyphens, e.g. mobile-medical-unit → the page /programmes/<category>/mobile-medical-unit/. Can't be changed after saving." },
       { key: "category", label: "Category", type: "select", options: programmeOptions, required: true },
       { key: "active", label: "Current programme (untick for past initiatives, which move to Our Journey)", type: "checkbox" },
       orderField,

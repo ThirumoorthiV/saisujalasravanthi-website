@@ -1,7 +1,7 @@
 // Firestore reads and writes for the CMS. Access is enforced by firestore.rules,
 // not by this code: only staff can write, only admins can manage staff.
 import { deleteApp, initializeApp } from "firebase/app";
-import { createUserWithEmailAndPassword, getAuth, sendPasswordResetEmail, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword, getAuth, sendPasswordResetEmail, signOut, type User } from "firebase/auth";
 import {
   addDoc,
   Bytes,
@@ -105,7 +105,8 @@ export type ActivityAction =
   | "imported"
   | "staff_added"
   | "staff_role"
-  | "staff_removed";
+  | "staff_removed"
+  | "access_rejected";
 
 export interface ActivityEntry {
   id: string;
@@ -509,6 +510,66 @@ export async function removeStaff(member: StaffMember) {
     itemId: member.uid,
     title: `${member.name} (${member.email})`,
     changes: [{ field: "Role", before: ROLE_LABEL[member.role], after: "No access" }],
+  });
+}
+
+// --- Access requests ------------------------------------------------------------
+// Someone who signs in (e.g. with Google) but isn't on the staff list gets a request in
+// `accessRequests/<their uid>`. Admins approve (they become staff) or reject it in the CMS.
+
+export interface AccessRequest {
+  uid: string;
+  name: string;
+  email: string;
+  /** Their Google profile picture, if any (shown to admins only). */
+  photo?: string;
+  status: "pending" | "rejected";
+  requestedAt?: Timestamp;
+}
+
+/** The signed-in person's own request, if they've made one. */
+export async function getMyAccessRequest(uid: string): Promise<AccessRequest | null> {
+  const snap = await getDoc(doc(db, "accessRequests", uid));
+  return snap.exists() ? ({ ...snap.data(), uid } as AccessRequest) : null;
+}
+
+/** Sends a request for CMS access, using the name and email from their login. */
+export async function requestAccess(user: User): Promise<AccessRequest> {
+  const email = user.email ?? "";
+  const request = {
+    uid: user.uid,
+    name: (user.displayName || email.split("@")[0] || "Unknown").slice(0, 100),
+    email,
+    ...(user.photoURL && user.photoURL.length < 2000 ? { photo: user.photoURL } : {}),
+    status: "pending" as const,
+  };
+  await setDoc(doc(db, "accessRequests", user.uid), { ...request, requestedAt: serverTimestamp() });
+  return { ...request, requestedAt: Timestamp.now() };
+}
+
+/** Requests waiting for an admin, oldest first. */
+export async function listAccessRequests(): Promise<AccessRequest[]> {
+  const snap = await getDocs(query(collection(db, "accessRequests"), where("status", "==", "pending")));
+  return snap.docs
+    .map((d) => ({ ...d.data(), uid: d.id }) as AccessRequest)
+    .sort((a, b) => (a.requestedAt?.toMillis() ?? 0) - (b.requestedAt?.toMillis() ?? 0));
+}
+
+/** Gives them CMS access with the chosen role (recorded as "gave CMS access to"). */
+export async function approveAccess(request: AccessRequest, role: StaffMember["role"]) {
+  await saveStaff({ uid: request.uid, name: request.name, email: request.email, role });
+  await deleteDoc(doc(db, "accessRequests", request.uid));
+}
+
+/** Declines the request. They see "not approved" and can't ask again until an admin removes it. */
+export async function rejectAccess(request: AccessRequest) {
+  await updateDoc(doc(db, "accessRequests", request.uid), { status: "rejected", rejectedAt: serverTimestamp() });
+  await logActivity({
+    action: "access_rejected",
+    section: "staff",
+    itemId: request.uid,
+    title: `${request.name} (${request.email})`,
+    changes: [],
   });
 }
 
