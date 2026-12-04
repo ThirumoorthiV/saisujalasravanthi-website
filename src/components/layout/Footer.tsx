@@ -50,8 +50,8 @@ const COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="bg-maroon-900 text-maroon-100">
-      <div className="mx-auto max-w-content px-4 py-14 sm:px-6">
+    <footer id="site-footer" className="bg-maroon-900 text-maroon-100">
+      <div className="mx-auto max-w-content px-4 pb-24 pt-14 sm:px-6 lg:pb-14">
         {/* Phones: link groups 2 per row. Tablets: 4 in a row under the contact block. Desktop: all 5 side by side. */}
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
           <div className="col-span-2 md:col-span-4 lg:col-span-1">
@@ -80,8 +80,10 @@ export function Footer() {
                 <Mail size={16} className="mt-0.5 shrink-0 text-gold-500" aria-hidden />
                 <span className="flex min-w-0 flex-col gap-1">
                   {SITE.emails.map((e) => (
-                    <a key={e} href={`mailto:${e}`} className="break-all hover:text-white">
-                      {e}
+                    // If an address doesn't fit, it wraps after the "@" rather than mid-word.
+                    <a key={e} href={`mailto:${e}`} className="break-words hover:text-white">
+                      {e.split("@")[0]}@<wbr />
+                      {e.split("@")[1]}
                     </a>
                   ))}
                 </span>
