@@ -1,10 +1,12 @@
 import { ArrowRight, Briefcase, CheckCircle2 } from "lucide-react";
 import { EVENTS, sortByDateDesc } from "@/data/events";
+import { FAQS } from "@/data/faqs";
 import { SITE } from "@/data/site";
 import { STORIES } from "@/data/stories";
 import { ButtonLink } from "@/components/ui/Button";
 import { EventCard, ImageFrame, MediaCard, StoryCard } from "@/components/ui/Cards";
 import { CardGrid, Section, SectionHeading, Tag } from "@/components/ui/Primitives";
+import { FaqSection, faqSchema } from "@/components/sections/Faq";
 import { CsrBand, GetInvolvedCards, ImpactAtAGlance } from "@/components/sections/Shared";
 import { Icon } from "@/lib/icons";
 import { organisationSchema, Seo } from "@/lib/seo";
@@ -29,7 +31,7 @@ export default function Home() {
       <Seo
         title={`${SITE.name} — Free Healthcare & Rural Development in Telangana`}
         description="Free healthcare, rural development, education and community outreach across Telangana and Andhra Pradesh since 2012."
-        jsonLd={organisationSchema}
+        jsonLd={FAQS.length ? [organisationSchema, faqSchema(FAQS)] : organisationSchema}
       />
 
       {/* 1. Hero */}
@@ -146,6 +148,9 @@ export default function Home() {
 
       {/* 8. Get involved */}
       <GetInvolvedCards />
+
+      {/* 9. FAQ (CMS → FAQs) */}
+      <FaqSection faqs={FAQS} />
     </>
   );
 }

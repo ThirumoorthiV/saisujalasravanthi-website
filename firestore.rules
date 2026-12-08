@@ -39,11 +39,11 @@ service cloud.firestore {
       return request.resource.data.updatedBy.uid == request.auth.uid;
     }
     match /{section}/{id} {
-      allow read: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports']
+      allow read: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports', 'faqs']
         && (resource.data.published == true || isStaff());
-      allow create, update: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports']
+      allow create, update: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports', 'faqs']
         && isStaff() && savedBySelf();
-      allow delete: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports']
+      allow delete: if section in ['stories', 'events', 'gallery', 'programmes', 'leadership', 'centres', 'reports', 'faqs']
         && isStaff();
     }
 

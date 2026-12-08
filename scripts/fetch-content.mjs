@@ -35,6 +35,7 @@ const COLLECTIONS = {
   social: { sort: "order", dir: 1 },
   partners: { sort: "order", dir: 1 },
   reports: { sort: "year", dir: -1 },
+  faqs: { sort: "order", dir: 1 },
 };
 // Imported by the first CMS import, before per-section imports existed.
 const FIRST_IMPORT = ["stories", "events", "gallery"];

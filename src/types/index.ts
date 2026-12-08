@@ -160,6 +160,17 @@ export interface Partner {
   order?: number;
 }
 
+/** A question and answer in the FAQ on the Home page. */
+export interface Faq {
+  question: string;
+  /** One string per paragraph. */
+  answer: string[];
+  /** Optional button under the answer, e.g. "Ways to donate" → /donate/. */
+  linkLabel?: string;
+  linkTo?: string;
+  order?: number;
+}
+
 export interface Report {
   title: string;
   type: "Annual Report" | "Financial Report" | "CSR Report" | "Impact Report" | "FCRA Document" | "Policy" | "Certificate";

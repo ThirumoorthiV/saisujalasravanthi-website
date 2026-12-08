@@ -13,7 +13,7 @@ import { collection, getDocs, getFirestore, query, where } from "firebase/firest
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FREE_LIMIT = 1024 ** 3; // 1 GiB
-const CONTENT = ["stories", "events", "gallery", "programmes", "leadership", "centres", "partners", "social", "reports"];
+const CONTENT = ["stories", "events", "gallery", "programmes", "leadership", "centres", "partners", "social", "reports", "faqs"];
 
 function readEnv() {
   const env = {};

@@ -8,6 +8,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  CircleHelp,
   FileText,
   Globe,
   HeartHandshake,
@@ -163,6 +164,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         ["/partners", "Our Partners", Building2],
         ["/social", "Social media", Share2],
         ["/reports", "Reports", FileText],
+        ["/faqs", "FAQs", CircleHelp],
       ],
     },
     ...(staff.role === "admin"

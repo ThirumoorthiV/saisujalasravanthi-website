@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  CircleHelp,
   FileText,
   HeartHandshake,
   Images,
@@ -31,13 +32,14 @@ const ICONS: Partial<Record<CollectionName, LucideIcon>> = {
   partners: Building2,
   social: Share2,
   reports: FileText,
+  faqs: CircleHelp,
 };
 
 type Counts = Partial<Record<CollectionName, { published: number; drafts: number }>>;
 
 const GROUPS: { key: CollectionDef["group"]; title: string; text: string }[] = [
   { key: "updates", title: "Regular updates", text: "Blog posts and stories, events and gallery photos." },
-  { key: "pages", title: "Website pages", text: "Programmes, leadership, centres, partners, social links and reports." },
+  { key: "pages", title: "Website pages", text: "Programmes, leadership, centres, partners, social links, reports and FAQs." },
 ];
 
 export function Dashboard() {

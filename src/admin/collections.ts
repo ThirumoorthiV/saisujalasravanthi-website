@@ -4,6 +4,7 @@
 import { EVENT_CATEGORIES, SEED_EVENTS } from "@/data/events";
 import { SEED_CENTRES, SEED_GALLERY, SEED_LEADERSHIP, SEED_PARTNERS, SEED_REPORTS } from "@/data/organisation";
 import { getCategory, PROGRAMME_CATEGORIES, SEED_PROGRAMMES } from "@/data/programmes";
+import { SEED_FAQS } from "@/data/faqs";
 import { SEED_STORIES, STORY_CATEGORIES } from "@/data/stories";
 import { PLATFORM_DOMAINS, SEED_SOCIAL, SOCIAL_PLATFORMS } from "@/data/social";
 import type { Centre, GalleryItem, IconName, Leader, Report, SocialPlatform } from "@/types";
@@ -38,7 +39,7 @@ export interface Field {
   section?: string;
 }
 
-export type CollectionName = "stories" | "events" | "gallery" | "programmes" | "leadership" | "centres" | "partners" | "social" | "reports";
+export type CollectionName = "stories" | "events" | "gallery" | "programmes" | "leadership" | "centres" | "partners" | "social" | "reports" | "faqs";
 
 export interface CollectionDef {
   name: CollectionName;
@@ -496,6 +497,63 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
           if (new URL(file).protocol !== "https:") throw new Error();
         } catch {
           errors.file = "Paste the full link starting with https://";
+        }
+      }
+      return errors;
+    },
+  },
+
+  faqs: {
+    name: "faqs",
+    label: "FAQs",
+    singular: "FAQ",
+    group: "pages",
+    intro: "Frequently asked questions, shown near the bottom of the Home page. Keep answers short: 2–3 sentences each.",
+    titleField: "question",
+    sortField: "order",
+    sortDir: "asc",
+    subtitle: (f) => {
+      const answer = Array.isArray(f.answer) ? String(f.answer[0] ?? "") : "";
+      return answer.length > 90 ? `${answer.slice(0, 90).trimEnd()}…` : answer;
+    },
+    url: () => "/#faq",
+    seed: () => withOrder(SEED_FAQS, (_, i) => `faq-${i + 1}`),
+    fields: [
+      { key: "question", label: "Question", type: "text", required: true, help: "As a visitor would ask it, e.g. Are donations eligible for tax exemption?" },
+      { key: "answer", label: "Answer", type: "paragraphs", required: true, help: "Keep it short. Leave an empty line between paragraphs." },
+      {
+        key: "linkLabel",
+        label: "Button text",
+        type: "text",
+        section: "Button under the answer (optional)",
+        help: "e.g. Ways to donate. Fill in both the text and the link, or leave both empty.",
+      },
+      {
+        key: "linkTo",
+        label: "Button link",
+        type: "text",
+        section: "Button under the answer (optional)",
+        help: "A page on this website, e.g. /donate/ (the part after saisujalasravanthi.in), or a full link starting with https://",
+      },
+      { ...orderField, help: "Order on the Home page: 1 is shown first." },
+    ],
+    finalise: (f) => {
+      const out = { ...f };
+      if (!out.linkLabel) delete out.linkLabel;
+      if (!out.linkTo) delete out.linkTo;
+      return out;
+    },
+    validate: (f) => {
+      const errors: Record<string, string> = {};
+      const label = String(f.linkLabel ?? "").trim();
+      const to = String(f.linkTo ?? "").trim();
+      if (label && !to) errors.linkTo = "Add the link for this button, or clear the button text.";
+      if (to && !label) errors.linkLabel = "Add the button text, e.g. Learn more, or clear the link.";
+      if (to && !to.startsWith("/")) {
+        try {
+          if (new URL(to).protocol !== "https:") throw new Error();
+        } catch {
+          errors.linkTo = "Use a page on this website starting with /, e.g. /donate/, or a full link starting with https://";
         }
       }
       return errors;
