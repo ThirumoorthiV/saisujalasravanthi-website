@@ -1,14 +1,26 @@
 import {
   Baby,
+  Building2,
+  CalendarDays,
+  CircleHelp,
   Droplets,
+  FileText,
+  Globe2,
   GraduationCap,
+  HandHeart,
+  HandHelping,
   Handshake,
   HeartPulse,
   Hospital,
+  Landmark,
   LifeBuoy,
   type LucideProps,
+  MapPin,
+  Phone,
   Pill,
+  ReceiptIndianRupee,
   Scissors,
+  ShieldCheck,
   ShieldPlus,
   Sprout,
   Stethoscope,
@@ -19,14 +31,26 @@ import type { IconName } from "@/types";
 
 const ICONS = {
   Baby,
+  Building2,
+  CalendarDays,
+  CircleHelp,
   Droplets,
+  FileText,
+  Globe2,
   GraduationCap,
+  HandHeart,
+  HandHelping,
   Handshake,
   HeartPulse,
   Hospital,
+  Landmark,
   LifeBuoy,
+  MapPin,
+  Phone,
   Pill,
+  ReceiptIndianRupee,
   Scissors,
+  ShieldCheck,
   ShieldPlus,
   Sprout,
   Stethoscope,
@@ -35,6 +59,7 @@ const ICONS = {
 } satisfies Record<IconName, unknown>;
 
 export function Icon({ name, ...props }: { name: IconName } & LucideProps) {
-  const Component = ICONS[name];
+  // Unknown names (e.g. typed by hand in the database) fall back to a question mark.
+  const Component = ICONS[name] ?? CircleHelp;
   return <Component aria-hidden {...props} />;
 }

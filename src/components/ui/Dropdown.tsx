@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 export interface DropdownOption {
   value: string;
   label: string;
+  /** Optional picture shown before the label, e.g. an icon preview. */
+  icon?: ReactNode;
 }
 
 /**
@@ -113,7 +115,10 @@ export function Dropdown({
           invalid ? "border-error" : "border-ink-200"
         }`}
       >
-        <span className={`truncate ${selected ? "text-ink-900" : "text-ink-600/70"}`}>{selected?.label ?? placeholder}</span>
+        <span className={`flex min-w-0 items-center gap-2 ${selected ? "text-ink-900" : "text-ink-600/70"}`}>
+          {selected?.icon && <span className="shrink-0 text-maroon-700">{selected.icon}</span>}
+          <span className="truncate">{selected?.label ?? placeholder}</span>
+        </span>
         <ChevronDown size={18} className={`shrink-0 text-maroon-700 transition ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
@@ -142,8 +147,11 @@ export function Dropdown({
                   isSelected ? "bg-maroon-100 font-semibold text-maroon-700" : i === active ? "bg-maroon-50 text-maroon-700" : "text-ink-900"
                 }`}
               >
-                {o.label}
-                {isSelected && <Check size={16} aria-hidden />}
+                <span className="flex min-w-0 items-center gap-2">
+                  {o.icon && <span className="shrink-0">{o.icon}</span>}
+                  {o.label}
+                </span>
+                {isSelected && <Check size={16} className="shrink-0" aria-hidden />}
               </li>
             );
           })}

@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, MessageCircleQuestion } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ButtonLink } from "@/components/ui/Button";
 import { Section, SectionHeading } from "@/components/ui/Primitives";
+import { Icon } from "@/lib/icons";
 import type { Faq } from "@/types";
 
 /** FAQPage structured data, so search engines can read the questions and answers. */
@@ -44,7 +45,7 @@ function AnswerLink({ label, to, focusable }: { label: string; to: string; focus
  * (just collapsed), so search engines still read them.
  */
 export function FaqSection({ faqs, tone = "cream" }: { faqs: Faq[]; tone?: "cream" | "white" | "tint" }) {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
   const toggle = (i: number) => {
@@ -93,9 +94,16 @@ export function FaqSection({ faqs, tone = "cream" }: { faqs: Faq[]; tone?: "crea
                     aria-expanded={open}
                     aria-controls={`faq-a-${i}`}
                     onClick={() => toggle(i)}
-                    className="flex min-h-[56px] w-full items-center justify-between gap-4 rounded-xl px-5 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon-700"
+                    className="flex min-h-[56px] w-full items-center gap-3 rounded-xl px-4 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon-700 sm:gap-4 sm:px-5"
                   >
-                    <span className="font-heading text-[17px] font-semibold leading-snug text-maroon-900 sm:text-lg">{f.question}</span>
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-300 motion-reduce:transition-none ${
+                        open ? "bg-gold-500 text-maroon-900" : "bg-gold-100 text-maroon-700"
+                      }`}
+                    >
+                      <Icon name={f.icon ?? "CircleHelp"} size={20} />
+                    </span>
+                    <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-snug text-maroon-900 sm:text-lg">{f.question}</span>
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-300 ease-out motion-reduce:transition-none ${
                         open ? "rotate-180 bg-maroon-700 text-white" : "bg-maroon-50 text-maroon-700"
@@ -115,7 +123,7 @@ export function FaqSection({ faqs, tone = "cream" }: { faqs: Faq[]; tone?: "crea
                 >
                   <div className="overflow-hidden">
                     <div
-                      className={`border-t border-ink-200/70 px-5 pb-5 pt-4 text-[15px] leading-relaxed text-ink-900 transition-opacity duration-300 motion-reduce:transition-none sm:text-base ${
+                      className={`border-t border-ink-200/70 px-4 pb-5 pt-4 sm:pl-[76px] sm:pr-5 text-[15px] leading-relaxed text-ink-900 transition-opacity duration-300 motion-reduce:transition-none sm:text-base ${
                         open ? "opacity-100" : "opacity-0"
                       }`}
                     >

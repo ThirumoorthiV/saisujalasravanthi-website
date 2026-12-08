@@ -104,7 +104,31 @@ const ICONS: IconName[] = [
   "Scissors",
 ];
 
-export const formatDate = (iso: unknown) =>
+/** Icons offered for FAQs, with plain-English names (each shows a preview in the CMS). */
+const FAQ_ICONS: { value: IconName; label: string }[] = [
+  { value: "CircleHelp", label: "Question mark (general)" },
+  { value: "HandHeart", label: "Hand with heart (free service, giving)" },
+  { value: "MapPin", label: "Map pin (locations)" },
+  { value: "ReceiptIndianRupee", label: "Rupee receipt (tax, donations)" },
+  { value: "Globe2", label: "Globe (NRI, foreign donors)" },
+  { value: "HandHelping", label: "Helping hand (volunteering)" },
+  { value: "Users", label: "People (community)" },
+  { value: "Building2", label: "Office building (companies, CSR)" },
+  { value: "Handshake", label: "Handshake (partnerships)" },
+  { value: "HeartPulse", label: "Heartbeat (healthcare)" },
+  { value: "Stethoscope", label: "Stethoscope (doctors)" },
+  { value: "Hospital", label: "Hospital" },
+  { value: "Pill", label: "Medicines" },
+  { value: "Droplets", label: "Water" },
+  { value: "GraduationCap", label: "Graduation cap (education)" },
+  { value: "Landmark", label: "Bank / government" },
+  { value: "FileText", label: "Document (reports)" },
+  { value: "ShieldCheck", label: "Shield (trust, safety)" },
+  { value: "CalendarDays", label: "Calendar (events, dates)" },
+  { value: "Phone", label: "Phone (contact)" },
+];
+
+export const formatDate =(iso: unknown) =>
   typeof iso === "string" && iso
     ? new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
     : "No date";
@@ -520,6 +544,13 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
     seed: () => withOrder(SEED_FAQS, (_, i) => `faq-${i + 1}`),
     fields: [
       { key: "question", label: "Question", type: "text", required: true, help: "As a visitor would ask it, e.g. Are donations eligible for tax exemption?" },
+      {
+        key: "icon",
+        label: "Icon",
+        type: "select",
+        options: FAQ_ICONS,
+        help: "Shown beside the question. If none is chosen, a question mark is used.",
+      },
       { key: "answer", label: "Answer", type: "paragraphs", required: true, help: "Keep it short. Leave an empty line between paragraphs." },
       {
         key: "linkLabel",
@@ -539,6 +570,7 @@ export const COLLECTIONS: Record<CollectionName, CollectionDef> = {
     ],
     finalise: (f) => {
       const out = { ...f };
+      if (!out.icon) out.icon = "CircleHelp";
       if (!out.linkLabel) delete out.linkLabel;
       if (!out.linkTo) delete out.linkTo;
       return out;

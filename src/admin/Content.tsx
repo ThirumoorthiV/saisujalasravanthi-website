@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { Icon } from "@/lib/icons";
+import type { IconName } from "@/types";
 import { FileText } from "lucide-react";
 import {
   deleteItem,
@@ -465,7 +467,11 @@ function FieldInput({ field, value, error, locked, onChange }: FieldProps) {
         onChange={onChange}
         placeholder="Choose…"
         invalid={Boolean(error)}
-        options={field.options!.map((o) => (typeof o === "string" ? { value: o, label: o } : o))}
+        options={field.options!.map((o) => {
+          const option = typeof o === "string" ? { value: o, label: o } : o;
+          // Icon pickers show each icon next to its name.
+          return field.key === "icon" ? { ...option, icon: <Icon name={option.value as IconName} size={18} /> } : option;
+        })}
         className=""
       />
     );

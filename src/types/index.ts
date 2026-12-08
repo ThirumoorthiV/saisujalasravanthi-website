@@ -163,6 +163,8 @@ export interface Partner {
 /** A question and answer in the FAQ on the Home page. */
 export interface Faq {
   question: string;
+  /** Shown beside the question. Falls back to a question mark. */
+  icon?: IconName;
   /** One string per paragraph. */
   answer: string[];
   /** Optional button under the answer, e.g. "Ways to donate" → /donate/. */
@@ -207,7 +209,20 @@ export type IconName =
   | "Sprout"
   | "Handshake"
   | "ShieldPlus"
-  | "Scissors";
+  | "Scissors"
+  // Also offered for FAQs.
+  | "CircleHelp"
+  | "HandHeart"
+  | "MapPin"
+  | "ReceiptIndianRupee"
+  | "Globe2"
+  | "HandHelping"
+  | "Building2"
+  | "Landmark"
+  | "FileText"
+  | "ShieldCheck"
+  | "Phone"
+  | "CalendarDays";
 
 export type SocialPlatform =
   | "Facebook"

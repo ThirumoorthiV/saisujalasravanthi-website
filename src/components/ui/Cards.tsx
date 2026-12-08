@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import type { ImpactMetric, Programme, Story, TrustEvent } from "@/types";
 import { getCategory } from "@/data/programmes";
 import { dateBadge, formatDate, formatNumber } from "@/lib/format";
+import { CountUp } from "./CountUp";
 import { Tag } from "./Primitives";
 
 /**
@@ -160,7 +161,7 @@ export function StatBlock({ metric, dark = false }: { metric: ImpactMetric; dark
     <div className={`flex h-full flex-col rounded-xl p-5 md:p-6 ${dark ? "bg-maroon-900" : "bg-maroon-700"} text-white`}>
       <p className="font-heading text-[36px] font-bold leading-none text-gold-500 md:text-[52px]">
         {metric.prefix}
-        {formatNumber(metric.value)}
+        <CountUp value={metric.value} />
         {metric.suffix}
       </p>
       <p className="mt-2 text-lg font-semibold">{metric.label}</p>
