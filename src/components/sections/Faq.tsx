@@ -96,11 +96,7 @@ export function FaqSection({ faqs, tone = "cream" }: { faqs: Faq[]; tone?: "crea
                     onClick={() => toggle(i)}
                     className="flex min-h-[56px] w-full items-center gap-3 rounded-xl px-4 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon-700 sm:gap-4 sm:px-5"
                   >
-                    <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors duration-300 motion-reduce:transition-none ${
-                        open ? "bg-gold-500 text-maroon-900" : "bg-gold-100 text-maroon-700"
-                      }`}
-                    >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gold-100 text-maroon-700">
                       <Icon name={f.icon ?? "CircleHelp"} size={20} />
                     </span>
                     <span className="min-w-0 flex-1 font-heading text-[17px] font-semibold leading-snug text-maroon-900 sm:text-lg">{f.question}</span>
